@@ -1,0 +1,13 @@
+{
+  "name": "before-you-buy",
+  "version": "1.0.0",
+  "description": "Plain-English safety check for Solana tokens and wallets, powered by CoinGecko API data and onchain Solana checks.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  }
+}

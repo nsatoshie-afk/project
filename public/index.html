@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before You Buy: Solana token safety check</title>
+<meta name="description" content="Paste a Solana token or wallet address and get a plain-English green, yellow or red safety call before you buy. Powered by CoinGecko API data and a direct check on Solana.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7L16 2Z" fill="currentColor"/><path d="m10.5 16 3.8 3.8 7.2-7.6" fill="none" stroke="var(--bg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Before You Buy
+    </a>
+    <button id="connect" class="ghost" type="button">Connect wallet</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Is this Solana token safe to buy?</h1>
+      <p class="lede">Paste a token address and get a plain-English answer in seconds. Paste a wallet address, or connect yours, to check everything you already hold.</p>
+      <form id="form" class="search" autocomplete="off">
+        <label for="q" class="sr">Token or wallet address</label>
+        <input id="q" name="q" inputmode="text" spellcheck="false" placeholder="Paste a Solana token or wallet address">
+        <button type="submit" class="primary">Check</button>
+      </form>
+      <div class="examples" id="examples" aria-label="Try an example"></div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="result" class="wrap result" hidden></section>
+
+  <section class="wrap how" id="how">
+    <h2>What we check</h2>
+    <ol class="checks">
+      <li><b>Creator powers.</b> Can someone print more tokens, freeze your wallet, take your tokens or tax every sell? We read this straight from Solana.</li>
+      <li><b>Can you sell?</b> How much money sits in the trading pools, and how much a $100 or $1,000 buy would move the price.</li>
+      <li><b>Who owns it.</b> How much the top 10 wallets and the creator hold, and how many holders there are.</li>
+      <li><b>What's happening now.</b> Age of the market, buys vs sells in the last hour, and big price drops.</li>
+    </ol>
+    <p class="fine">Not financial advice. A green result means we found no red flags in the data, not that a token is safe or will go up.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><a href="https://www.coingecko.com/en/api" rel="noopener" target="_blank">Data by CoinGecko API</a>. Mint, freeze and Token-2022 checks are read directly from the Solana blockchain.</p>
+    <p class="mode" id="mode"></p>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
