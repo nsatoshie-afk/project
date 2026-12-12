@@ -5,6 +5,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
 jobs:
   rpc-check:
     # Checks which free public Solana RPCs answer browser-style requests from the site's origin.
@@ -39,3 +44,17 @@ jobs:
           git add -A
           git commit -q -m "Publish site from ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    # Used when the repo's Pages source is set to "GitHub Actions". With the branch source, gh-pages above is what's served.
+    needs: publish
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
