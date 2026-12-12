@@ -87,12 +87,15 @@ function renderToken(addr, info, poolsRaw, mintAcc, rpcErr) {
 
 async function checkToken(addr, mintAcc, rpcErr) {
   setStatus('Checking CoinGecko data…');
+  let cgErr = '';
+  const fail = (e) => { console.warn(e); cgErr = e.message; return null; };
   const [info, pools] = await Promise.all([
-    D.getTokenInfo(mode, addr, { onWait }).catch((e) => { console.warn(e); return null; }),
-    D.getTokenPools(mode, addr, { onWait }).catch((e) => { console.warn(e); return null; }),
+    D.getTokenInfo(mode, addr, { onWait }).catch(fail),
+    D.getTokenPools(mode, addr, { onWait }).catch(fail),
   ]);
   renderToken(addr, info, pools, mintAcc, rpcErr);
-  setStatus(info || pools ? '' : 'CoinGecko has no data for this token yet. The Solana checks above still apply.');
+  if (cgErr) setStatus(`CoinGecko didn't answer (${cgErr}). Press "Check again" in a minute.`, true);
+  else setStatus(info || pools ? '' : 'CoinGecko has no data for this token yet. The Solana checks below still apply.');
 }
 
 async function scanWallet(owner) {
