@@ -42,34 +42,62 @@ export function priceImpact(usd, reserveUsd) {
 }
 
 // Summarise the pools list from CoinGecko's /tokens/{address}/pools endpoint.
-export function summarisePools(pools, now = Date.now()) {
+// A pool whose reserve is huge but barely trades is usually a mispriced or spam pool. Ignore it.
+function credible(a) {
+  const reserve = num(a.reserve_in_usd) || 0;
+  const vol = num(a.volume_usd?.h24) || 0;
+  return !(reserve > 10_000_000 && reserve > 1000 * Math.max(vol, 1));
+}
+
+// pools: CoinGecko onchain pool objects for one token. address: that token's mint, used to read
+// the right side of each pool (the token can be the base or the quote).
+export function summarisePools(pools, now = Date.now(), address = null) {
   if (!Array.isArray(pools) || pools.length === 0) return null;
+  const id = address ? `solana_${address}` : null;
+  const side = (p) => {
+    if (!id) return 'base';
+    if (p?.relationships?.base_token?.data?.id === id) return 'base';
+    if (p?.relationships?.quote_token?.data?.id === id) return 'quote';
+    return null;
+  };
+  const usable = pools.filter((p) => credible(p?.attributes || {}));
+  const list = usable.length ? usable : pools;
   let liquidity = 0, vol24 = 0, buys1 = 0, sells1 = 0, sellers1 = 0, buyers1 = 0, buys24 = 0, sells24 = 0;
-  let oldest = null;
-  for (const p of pools) {
+  let oldest = null, top = null, asBase = null, priceUsd = null;
+  for (const p of list) {
     const a = p?.attributes || {};
-    liquidity += num(a.reserve_in_usd) || 0;
+    const reserve = num(a.reserve_in_usd) || 0;
+    liquidity += reserve;
     vol24 += num(a.volume_usd?.h24) || 0;
     const t1 = a.transactions?.h1 || {}, t24 = a.transactions?.h24 || {};
-    buys1 += num(t1.buys) || 0; sells1 += num(t1.sells) || 0;
-    buyers1 += num(t1.buyers) || 0; sellers1 += num(t1.sellers) || 0;
-    buys24 += num(t24.buys) || 0; sells24 += num(t24.sells) || 0;
+    // Buys and sells are counted for the pool's base token. Flip them when our token is the quote.
+    const flip = side(p) === 'quote';
+    buys1 += num(flip ? t1.sells : t1.buys) || 0; sells1 += num(flip ? t1.buys : t1.sells) || 0;
+    buyers1 += num(flip ? t1.sellers : t1.buyers) || 0; sellers1 += num(flip ? t1.buyers : t1.sellers) || 0;
+    buys24 += num(flip ? t24.sells : t24.buys) || 0; sells24 += num(flip ? t24.buys : t24.sells) || 0;
     const c = Date.parse(a.pool_created_at);
     if (Number.isFinite(c) && (oldest === null || c < oldest)) oldest = c;
+    if (!top || reserve > (num(top.reserve_in_usd) || 0)) top = a;
+    if (side(p) === 'base' && (!asBase || reserve > (num(asBase.reserve_in_usd) || 0))) asBase = a;
+    if (priceUsd === null) {
+      const s = side(p);
+      priceUsd = s === 'base' ? num(a.base_token_price_usd) : s === 'quote' ? num(a.quote_token_price_usd) : null;
+    }
   }
-  const top = pools[0]?.attributes || {};
+  top = top || {};
   return {
-    count: pools.length,
+    count: list.length,
     liquidity,
     topReserve: num(top.reserve_in_usd) || 0,
     topPoolName: top.name || null,
     vol24,
     buys1, sells1, buyers1, sellers1, buys24, sells24,
-    change1h: num(top.price_change_percentage?.h1),
-    change24h: num(top.price_change_percentage?.h24),
-    priceUsd: num(top.base_token_price_usd),
-    fdvUsd: num(top.fdv_usd),
-    marketCapUsd: num(top.market_cap_usd),
+    // Price change, FDV and market cap describe a pool's base token, so only read them from a pool where ours is the base.
+    change1h: asBase ? num(asBase.price_change_percentage?.h1) : null,
+    change24h: asBase ? num(asBase.price_change_percentage?.h24) : null,
+    priceUsd,
+    fdvUsd: asBase ? num(asBase.fdv_usd) : null,
+    marketCapUsd: asBase ? num(asBase.market_cap_usd) : null,
     ageMs: oldest === null ? null : Math.max(0, now - oldest),
   };
 }

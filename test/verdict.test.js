@@ -86,3 +86,18 @@ test('formatters', () => {
   assert.ok(Math.abs(priceImpact(100, 10_000) - 100 / 5100) < 1e-12);
   assert.equal(priceImpact(100, 0), null);
 });
+
+test('summarisePools reads the token side of each pool and ignores a mispriced giant pool', () => {
+  const me = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+  const rel = (base, quote) => ({ base_token: { data: { id: `solana_${base}` } }, quote_token: { data: { id: `solana_${quote}` } } });
+  const quotePool = { ...pool({ reserve_in_usd: '2000000', base_token_price_usd: '0.12', quote_token_price_usd: '1.0001', volume_usd: { h24: '900000' },
+    transactions: { h1: { buys: 30, sells: 10 }, h24: {} } }), relationships: rel('OTHER', me) };
+  const bogus = { ...pool({ reserve_in_usd: '43880000000', volume_usd: { h24: '20' } }), relationships: rel('JUNK', me) };
+  const s = summarisePools([bogus, quotePool], NOW, me);
+  assert.equal(s.count, 1);
+  assert.equal(s.liquidity, 2000000);
+  assert.equal(s.priceUsd, 1.0001);
+  assert.equal(s.buys1, 10); // pool buys of the base token are sells of ours
+  assert.equal(s.sells1, 30);
+  assert.equal(s.change1h, null); // the pool's price change is the other token's
+});

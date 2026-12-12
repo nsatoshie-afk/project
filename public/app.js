@@ -35,7 +35,7 @@ function pill(level, text) {
 function renderToken(addr, info, poolsRaw, mintAcc, rpcErr) {
   const mint = parseMint(mintAcc);
   if (rpcErr) console.warn('Solana lookup failed:', rpcErr);
-  const pools = poolsRaw ? summarisePools(poolsRaw) : null;
+  const pools = poolsRaw ? summarisePools(poolsRaw, Date.now(), addr) : null;
   const v = assess({ info, pools, mint });
   const name = info?.name || pools?.topPoolName?.split(' / ')[0] || 'Unknown token';
   const sym = info?.symbol && info.symbol.toLowerCase() !== String(name).toLowerCase() ? ` <span class="sym">${esc(info.symbol)}</span>` : '';
