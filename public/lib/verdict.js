@@ -23,12 +23,13 @@ export function fmtUsd(n) {
 
 export function fmtAge(ms) {
   if (ms === null || ms === undefined) return 'unknown';
+  const unit = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const h = ms / 3.6e6;
-  if (h < 1) return `${Math.max(1, Math.round(ms / 6e4))} minutes`;
-  if (h < 48) return `${Math.round(h)} hours`;
+  if (h < 1) return unit(Math.max(1, Math.round(ms / 6e4)), 'minute');
+  if (h < 48) return unit(Math.round(h), 'hour');
   const d = h / 24;
-  if (d < 60) return `${Math.round(d)} days`;
-  if (d < 730) return `${Math.round(d / 30)} months`;
+  if (d < 60) return unit(Math.round(d), 'day');
+  if (d < 730) return unit(Math.round(d / 30), 'month');
   return `${(d / 365).toFixed(1)} years`;
 }
 

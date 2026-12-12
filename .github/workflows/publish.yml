@@ -18,10 +18,14 @@ jobs:
       - run: |
           for u in https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.publicnode.com; do
             for m in '"getAccountInfo","params":["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",{"encoding":"jsonParsed"}]' \
-                     '"getTokenAccountsByOwner","params":["ERo5RiMfU5GcuWwmikUr6ZpcCGy79nmMrpmTak6DmDQG",{"programId":"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},{"encoding":"jsonParsed"}]'; do
+                     '"getTokenAccountsByOwner","params":["ERo5RiMfU5GcuWwmikUr6ZpcCGy79nmMrpmTak6DmDQG",{"programId":"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},{"encoding":"jsonParsed"}]' \
+                     '"getTokenAccountsByOwner","params":["ERo5RiMfU5GcuWwmikUr6ZpcCGy79nmMrpmTak6DmDQG",{"programId":"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},{"encoding":"base64"}]' \
+                     '"getTokenAccountsByOwner","params":["ERo5RiMfU5GcuWwmikUr6ZpcCGy79nmMrpmTak6DmDQG",{"mint":"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"},{"encoding":"jsonParsed"}]' \
+                     '"getProgramAccounts","params":["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",{"encoding":"base64","filters":[{"dataSize":165},{"memcmp":{"offset":32,"bytes":"ERo5RiMfU5GcuWwmikUr6ZpcCGy79nmMrpmTak6DmDQG"}}]}]' \
+                     '"getBalance","params":["ERo5RiMfU5GcuWwmikUr6ZpcCGy79nmMrpmTak6DmDQG"]'; do
               code=$(curl -s -m 20 -o body.json -w '%{http_code}' -X POST "$u" -H 'content-type: application/json' \
                 -H 'origin: https://nsatoshie-afk.github.io' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":$m}" || echo fail)
-              echo "$code $u $(head -c 160 body.json | tr -d '\n')"
+              echo "$code $u ${m:1:24} $(head -c 140 body.json | tr -d '\n')"
             done
           done
   publish:
