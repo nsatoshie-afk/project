@@ -8,7 +8,7 @@ import { rpcBody, TOKEN_PROGRAM, TOKEN_2022_PROGRAM, parseMint, walletHoldings }
 
 export const KEYLESS_ONCHAIN_BASE = 'https://api.geckoterminal.com/api/v2';
 // Free public Solana RPCs tried in order from the browser (no keys).
-export const PUBLIC_RPCS = ['https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com', 'https://solana.drpc.org'];
+export const PUBLIC_RPCS = ['https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com'];
 let rpcIndex = 0;
 
 // Build the URL for an onchain path like "networks/solana/tokens/<addr>/info".
