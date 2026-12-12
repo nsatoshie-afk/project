@@ -8,7 +8,11 @@ Paste a token address and get a green, yellow or red call in seconds, with the r
 - **Demo video (3 min):** _VIDEO_LINK_
 - Track: **Long Tail: Consumer Apps with CoinGecko Data** (CoinGecko × Superteam, December 2026)
 
-<!-- SCREENSHOTS -->
+| Check any token | A brand-new launch | An established memecoin |
+| --- | --- | --- |
+| ![Home screen](docs/screenshots/home.png) | ![High risk: brand-new launch](docs/screenshots/new-launch-high-risk.png) | ![Be careful: BONK](docs/screenshots/bonk-be-careful.png) |
+
+Screenshots are from the live site on real data (December 12, 2026).
 
 ## Why
 
@@ -122,6 +126,8 @@ Everything in this repo was written from scratch during the Long Tail hackathon,
 - Top-10 holder share comes from CoinGecko and includes pool and exchange wallets, so big tokens can look more concentrated than they are.
 - The keyless API is rate limited (about 5 calls a minute shared per IP); the app retries with backoff and the local server caches.
 - Price impact is an estimate; concentrated-liquidity pools behave differently.
+- On the static site, Solana reads go to free public RPCs (`api.mainnet-beta.solana.com`, then `solana-rpc.publicnode.com`). Token checks work on either. The wallet scan needs `getTokenAccountsByOwner`, which only the Solana Foundation endpoint allows for free, and that endpoint refuses some cloud and VPN IPs. If it does, the app says so and token checks keep working. Running `server.js` with your own `SOLANA_RPC_URL` removes this limit.
+- If Solana can't be reached at all, creator powers fall back to CoinGecko's `mint_authority` / `freeze_authority` fields (Token-2022 extensions then can't be checked).
 - Not financial advice. "No red flags found" means the data showed nothing alarming, not that a token is safe.
 
 ## Attribution

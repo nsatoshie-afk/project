@@ -75,7 +75,7 @@ function renderToken(addr, info, poolsRaw, mintAcc, rpcErr) {
         </div>
         ${pools ? `<div class="impact"><h3>Last hour of trading</h3>
           <div class="flow" role="img" aria-label="${pools.buys1} buys and ${pools.sells1} sells"><span class="b" style="width:${bw}%"></span><span class="s" style="width:${100 - bw}%"></span></div>
-          <div class="flowkey"><span>${pools.buys1} buys</span><span>${pools.sells1} sells</span></div></div>` : ''}
+          <div class="flowkey"><span>${pools.buys1} ${pools.buys1 === 1 ? 'buy' : 'buys'}</span><span>${pools.sells1} ${pools.sells1 === 1 ? 'sell' : 'sells'}</span></div></div>` : ''}
         <p class="attr"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a></p>
       </div>
     </div>`;
