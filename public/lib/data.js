@@ -7,7 +7,9 @@
 import { rpcBody, TOKEN_PROGRAM, TOKEN_2022_PROGRAM, parseMint, walletHoldings } from './solana.js';
 
 export const KEYLESS_ONCHAIN_BASE = 'https://api.geckoterminal.com/api/v2';
-export const PUBLIC_RPC = 'https://api.mainnet-beta.solana.com';
+// Free public Solana RPCs tried in order from the browser (no keys).
+export const PUBLIC_RPCS = ['https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com'];
+let rpcIndex = 0;
 
 // Build the URL for an onchain path like "networks/solana/tokens/<addr>/info".
 export function onchainUrl(mode, path) {
@@ -50,16 +52,22 @@ export async function getJson(url, { onWait, tries = 3, fetchImpl = fetch } = {}
 }
 
 export async function rpc(mode, method, params, fetchImpl = fetch) {
-  const url = mode === 'server' ? 'api/rpc' : PUBLIC_RPC;
-  const r = await fetchImpl(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(rpcBody(method, params)),
-  });
-  if (!r.ok) throw new Error(`Solana RPC answered ${r.status}`);
-  const j = await r.json();
-  if (j.error) throw new Error(`Solana RPC: ${j.error.message || 'error'}`);
-  return j.result;
+  const body = JSON.stringify(rpcBody(method, params));
+  const urls = mode === 'server' ? ['api/rpc'] : PUBLIC_RPCS.slice(rpcIndex).concat(PUBLIC_RPCS.slice(0, rpcIndex));
+  let lastErr;
+  for (const url of urls) {
+    try {
+      const r = await fetchImpl(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+      if (!r.ok) throw new Error(`Solana RPC answered ${r.status}`);
+      const j = await r.json();
+      if (j.error) throw new Error(`Solana RPC: ${j.error.message || 'error'}`);
+      if (mode !== 'server') rpcIndex = PUBLIC_RPCS.indexOf(url); // stick with the one that works
+      return j.result;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('Solana RPC unreachable');
 }
 
 export async function getMintAccount(mode, address) {

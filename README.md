@@ -99,7 +99,7 @@ npm test
 
 The tests cover the verdict rules, Token-2022 parsing, wallet balance merging, and the server proxy (key added only upstream, never returned; path allow-list; read-only RPC methods; caching; path traversal).
 
-To host it yourself, publish the `public/` folder as static files (this repo deploys it to GitHub Pages with `.github/workflows/pages.yml`).
+To host it yourself, publish the `public/` folder as static files. The live demo serves `public/` from this repo's `gh-pages` branch on GitHub Pages.
 
 ## Project structure
 

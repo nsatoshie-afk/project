@@ -32,12 +32,12 @@ function pill(level, text) {
   return `<span class="pill lv-${esc(level)}">${esc(text)}</span>`;
 }
 
-function renderToken(addr, info, poolsRaw, mintAcc) {
+function renderToken(addr, info, poolsRaw, mintAcc, rpcErr) {
   const mint = parseMint(mintAcc);
   const pools = poolsRaw ? summarisePools(poolsRaw) : null;
   const v = assess({ info, pools, mint });
   const name = info?.name || pools?.topPoolName?.split(' / ')[0] || 'Unknown token';
-  const sym = info?.symbol ? ` <span class="sym">${esc(info.symbol)}</span>` : '';
+  const sym = info?.symbol && info.symbol.toLowerCase() !== String(name).toLowerCase() ? ` <span class="sym">${esc(info.symbol)}</span>` : '';
   const img = safeImg(info?.image_url || info?.image?.small);
   const flow = pools ? pools.buys1 + pools.sells1 : 0;
   const bw = flow ? (pools.buys1 / flow) * 100 : 50;
@@ -54,7 +54,7 @@ function renderToken(addr, info, poolsRaw, mintAcc) {
         <div class="verdict lv-${v.level}">${ICON[v.level]}<div><p class="big">${esc(v.headline)}</p><p>${esc(v.advice)}</p></div></div>
         ${v.flags.length ? `<ul class="flags">${v.flags.map((f) => `<li class="${f.level}"><b>${esc(f.title)}</b><span>${esc(f.detail)}</span></li>`).join('')}</ul>` : ''}
         ${v.good.length ? `<ul class="good" aria-label="Good signs">${v.good.map((g) => `<li>✓ ${esc(g)}</li>`).join('')}</ul>` : ''}
-        <p class="attr">Creator powers ${mint ? `checked directly on Solana (${mint.program === 'token-2022' ? 'Token-2022' : 'SPL Token'} program)` : 'from CoinGecko (Solana lookup unavailable)'}.</p>
+        <p class="attr">Creator powers ${mint ? `checked directly on Solana (${mint.program === 'token-2022' ? 'Token-2022' : 'SPL Token'} program)` : `from CoinGecko (Solana lookup failed${rpcErr ? `: ${esc(rpcErr)}` : ''})`}.</p>
       </div>
       <div class="panel">
         <h3>The numbers</h3>
@@ -85,13 +85,13 @@ function renderToken(addr, info, poolsRaw, mintAcc) {
   $('#again').onclick = () => run(addr, true);
 }
 
-async function checkToken(addr, mintAcc) {
+async function checkToken(addr, mintAcc, rpcErr) {
   setStatus('Checking CoinGecko data…');
   const [info, pools] = await Promise.all([
     D.getTokenInfo(mode, addr, { onWait }).catch((e) => { console.warn(e); return null; }),
     D.getTokenPools(mode, addr, { onWait }).catch((e) => { console.warn(e); return null; }),
   ]);
-  renderToken(addr, info, pools, mintAcc);
+  renderToken(addr, info, pools, mintAcc, rpcErr);
   setStatus(info || pools ? '' : 'CoinGecko has no data for this token yet. The Solana checks above still apply.');
 }
 
@@ -143,10 +143,10 @@ async function run(input, force = false) {
   if (location.hash.slice(1) !== addr) history.replaceState(null, '', `#${addr}`);
   try {
     setStatus('Looking it up on Solana…');
-    let acc = null;
-    try { acc = await D.getMintAccount(mode, addr); } catch (e) { console.warn(e); acc = undefined; }
+    let acc = null, rpcErr = '';
+    try { acc = await D.getMintAccount(mode, addr); } catch (e) { console.warn(e); acc = undefined; rpcErr = e.message; }
     if (acc && parseMint(acc)) await checkToken(addr, acc);
-    else if (acc === undefined) await checkToken(addr, null); // RPC down: still use CoinGecko
+    else if (acc === undefined) await checkToken(addr, null, rpcErr); // RPC down: still use CoinGecko
     else await scanWallet(addr);
     result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   } catch (e) {
