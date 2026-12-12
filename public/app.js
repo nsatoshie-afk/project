@@ -86,6 +86,9 @@ function renderToken(addr, info, poolsRaw, mintAcc, rpcErr) {
   $('#again').onclick = () => run(addr, true);
 }
 
+// Pools we already fetched (e.g. from the new-launch list), used when the per-token pools call has nothing yet.
+const seedPools = new Map();
+
 async function checkToken(addr, mintAcc, rpcErr) {
   setStatus('Checking CoinGecko data…');
   let cgErr = '';
@@ -94,14 +97,19 @@ async function checkToken(addr, mintAcc, rpcErr) {
     D.getTokenInfo(mode, addr, { onWait }).catch(fail),
     D.getTokenPools(mode, addr, { onWait }).catch(fail),
   ]);
-  renderToken(addr, info, pools, mintAcc, rpcErr);
+  renderToken(addr, info, pools && pools.length ? pools : seedPools.get(addr) || pools, mintAcc, rpcErr);
   if (cgErr) setStatus(`CoinGecko didn't answer (${cgErr}). Press "Check again" in a minute.`, true);
   else setStatus(info || pools ? '' : 'CoinGecko has no data for this token yet. The Solana checks below still apply.');
 }
 
 async function scanWallet(owner) {
   setStatus('Reading your wallet from Solana…');
-  const all = await D.getWallet(mode, owner);
+  let all;
+  try { all = await D.getWallet(mode, owner); } catch (e) {
+    console.warn(e);
+    result.hidden = true;
+    return setStatus('Solana\'s free public server didn\'t answer for this wallet just now. Try again in a minute. Checking a single token still works.', true);
+  }
   if (!all.length) { result.hidden = true; return setStatus('No tokens found in this wallet (SOL itself is not a token, so it isn\'t listed).'); }
   const holdings = all.slice(0, 30);
   setStatus(`Checking ${holdings.length} token${holdings.length > 1 ? 's' : ''}…`);
@@ -168,6 +176,7 @@ async function newestLaunch() {
     const id = pool?.relationships?.base_token?.data?.id || '';
     const addr = id.replace(/^solana_/, '');
     if (!looksLikeAddress(addr)) return setStatus('Couldn\'t get new launches right now.', true);
+    seedPools.set(addr, [pool]);
     run(addr);
   } catch (e) { setStatus(e.message, true); }
 }
