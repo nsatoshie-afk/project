@@ -12,7 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   rpc-check:
-    # Checks which free public Solana RPCs answer browser-style requests from the site's origin.
+    # Run by hand: checks which free public Solana RPCs answer browser-style requests from the site's origin.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - run: |
