@@ -4,7 +4,7 @@ import http from 'node:http';
 import { createServer, config, upstreamFor } from '../server.js';
 
 const KEY = 'CG-test-secret-key-123';
-const ADDR = 'EPjFWvd5wuDfp9bp3EVJx1K8ih8A3LH7tEoDJ1u9p6Ay';
+const ADDR = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 let upstream, app, base, seen = [];
 
 before(async () => {

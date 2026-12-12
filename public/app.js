@@ -11,7 +11,7 @@ const safeImg = (u) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : '')
 const pct = (x) => (x === null || x === undefined ? 'unknown' : `${x < 0.001 ? '<0.1' : (x * 100).toFixed(x < 0.1 ? 1 : 0)}%`);
 
 const EXAMPLES = [
-  { label: 'USDC', addr: 'EPjFWvd5wuDfp9bp3EVJx1K8ih8A3LH7tEoDJ1u9p6Ay' },
+  { label: 'USDC', addr: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' },
   { label: 'BONK', addr: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263' },
   { label: 'JUP', addr: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN' },
   { label: 'WIF', addr: 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm' },

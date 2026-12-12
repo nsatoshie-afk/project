@@ -19,7 +19,7 @@ jobs:
           for u in https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.publicnode.com \
                    https://solana-mainnet.public.blastapi.io https://endpoints.omniatech.io/v1/sol/mainnet/public \
                    https://solana.api.onfinality.io/public https://public.rpc.solanavibestation.com; do
-            for m in '"getAccountInfo","params":["EPjFWvd5wuDfp9bp3EVJx1K8ih8A3LH7tEoDJ1u9p6Ay",{"encoding":"jsonParsed"}]' \
+            for m in '"getAccountInfo","params":["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",{"encoding":"jsonParsed"}]' \
                      '"getTokenAccountsByOwner","params":["9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",{"programId":"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},{"encoding":"jsonParsed"}]'; do
               code=$(curl -s -m 20 -o body.json -w '%{http_code}' -X POST "$u" -H 'content-type: application/json' \
                 -H 'origin: https://nsatoshie-afk.github.io' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":$m}" || echo fail)

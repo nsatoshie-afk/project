@@ -37,7 +37,7 @@ test('wallet holdings merge accounts and skip empty ones', () => {
 });
 
 test('address check and URL building', () => {
-  assert.ok(looksLikeAddress('EPjFWvd5wuDfp9bp3EVJx1K8ih8A3LH7tEoDJ1u9p6Ay'));
+  assert.ok(looksLikeAddress('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'));
   assert.ok(!looksLikeAddress('0xdac17f958d2ee523a2206206994597c13d831ec7'));
   assert.ok(!looksLikeAddress('hello'));
   assert.equal(onchainUrl('direct', 'networks/solana/tokens/X/info'), 'https://api.geckoterminal.com/api/v2/networks/solana/tokens/X/info');
