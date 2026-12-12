@@ -150,6 +150,7 @@ async function run(input, force = false) {
     try { acc = await D.getMintAccount(mode, addr); } catch (e) { console.warn(e); acc = undefined; rpcErr = e.message; }
     if (acc && parseMint(acc)) await checkToken(addr, acc);
     else if (acc === undefined) await checkToken(addr, null, rpcErr); // RPC down: still use CoinGecko
+    else if (acc === null && await D.isKnownToken(mode, addr)) await checkToken(addr, null, 'Solana returned no account'); // RPC gave no answer for a token CoinGecko knows
     else await scanWallet(addr);
     result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   } catch (e) {

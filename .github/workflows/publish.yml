@@ -7,17 +7,19 @@ permissions:
   contents: write
 jobs:
   rpc-check:
-    # Checks that the free public Solana RPCs answer browser requests from the site's origin.
+    # Checks which free public Solana RPCs answer browser-style requests from the site's origin.
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.drpc.org; do
-            echo "== $u"
-            curl -s -m 20 -D - -o body.json -X POST "$u" \
-              -H 'content-type: application/json' -H 'origin: https://nsatoshie-afk.github.io' \
-              -d '{"jsonrpc":"2.0","id":1,"method":"getAccountInfo","params":["EPjFWvd5wuDfp9bp3EVJx1K8ih8A3LH7tEoDJ1u9p6Ay",{"encoding":"jsonParsed"}]}' \
-              | grep -iE '^(HTTP|access-control-allow-origin)' || true
-            head -c 200 body.json; echo
+          for u in https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.publicnode.com \
+                   https://solana-mainnet.public.blastapi.io https://endpoints.omniatech.io/v1/sol/mainnet/public \
+                   https://solana.api.onfinality.io/public https://public.rpc.solanavibestation.com; do
+            for m in '"getAccountInfo","params":["EPjFWvd5wuDfp9bp3EVJx1K8ih8A3LH7tEoDJ1u9p6Ay",{"encoding":"jsonParsed"}]' \
+                     '"getTokenAccountsByOwner","params":["9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",{"programId":"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},{"encoding":"jsonParsed"}]'; do
+              code=$(curl -s -m 20 -o body.json -w '%{http_code}' -X POST "$u" -H 'content-type: application/json' \
+                -H 'origin: https://nsatoshie-afk.github.io' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":$m}" || echo fail)
+              echo "$code $u $(head -c 160 body.json | tr -d '\n')"
+            done
           done
   publish:
     runs-on: ubuntu-latest
