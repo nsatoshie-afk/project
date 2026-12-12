@@ -75,9 +75,10 @@ export async function getMintAccount(mode, address) {
   return res?.value || null;
 }
 
-// True when CoinGecko has onchain data for this address as a Solana token.
+// True when CoinGecko has onchain data (token info or trading pools) for this address as a Solana token.
 export async function isKnownToken(mode, address, opts) {
-  try { return !!(await getTokenInfo(mode, address, opts)); } catch { return false; }
+  try { if (await getTokenInfo(mode, address, opts)) return true; } catch { /* try pools */ }
+  try { const pools = await getTokenPools(mode, address, opts); return !!(pools && pools.length); } catch { return false; }
 }
 
 export async function getTokenInfo(mode, address, opts) {

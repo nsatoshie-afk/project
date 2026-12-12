@@ -34,6 +34,7 @@ function pill(level, text) {
 
 function renderToken(addr, info, poolsRaw, mintAcc, rpcErr) {
   const mint = parseMint(mintAcc);
+  if (rpcErr) console.warn('Solana lookup failed:', rpcErr);
   const pools = poolsRaw ? summarisePools(poolsRaw) : null;
   const v = assess({ info, pools, mint });
   const name = info?.name || pools?.topPoolName?.split(' / ')[0] || 'Unknown token';
@@ -54,7 +55,7 @@ function renderToken(addr, info, poolsRaw, mintAcc, rpcErr) {
         <div class="verdict lv-${v.level}">${ICON[v.level]}<div><p class="big">${esc(v.headline)}</p><p>${esc(v.advice)}</p></div></div>
         ${v.flags.length ? `<ul class="flags">${v.flags.map((f) => `<li class="${f.level}"><b>${esc(f.title)}</b><span>${esc(f.detail)}</span></li>`).join('')}</ul>` : ''}
         ${v.good.length ? `<ul class="good" aria-label="Good signs">${v.good.map((g) => `<li>✓ ${esc(g)}</li>`).join('')}</ul>` : ''}
-        <p class="attr">Creator powers ${mint ? `checked directly on Solana (${mint.program === 'token-2022' ? 'Token-2022' : 'SPL Token'} program)` : `from CoinGecko (Solana lookup failed${rpcErr ? `: ${esc(rpcErr)}` : ''})`}.</p>
+        <p class="attr">Creator powers ${mint ? `checked directly on Solana (${mint.program === 'token-2022' ? 'Token-2022' : 'SPL Token'} program)` : `from CoinGecko data, because Solana's free public server didn't answer just now`}.</p>
       </div>
       <div class="panel">
         <h3>The numbers</h3>
