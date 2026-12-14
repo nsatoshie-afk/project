@@ -1,0 +1,15 @@
+{
+  "name": "paper-trojan-bot",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Paper Trojan: demo meme-coin paper trading bot for Telegram, on Cloudflare Workers (free plan).",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "wrangler deploy --dry-run --outdir dist && node test/run.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "^4.20260730.0",
+    "wrangler": "^4.173.1"
+  }
+}

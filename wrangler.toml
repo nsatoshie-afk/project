@@ -1,0 +1,16 @@
+name = "paper-trojan-bot"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# All bot logic and storage run in one Durable Object with built-in SQLite
+# storage. This is on Cloudflare's free plan; no database to create.
+[[durable_objects.bindings]]
+name = "BOT"
+class_name = "PaperBot"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PaperBot"]
+
+[observability]
+enabled = true
