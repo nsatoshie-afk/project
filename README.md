@@ -98,3 +98,6 @@ reset - Reset demo wallet to 10 SOL
 - Fixed from the old version: a sell on a position that was already
   closed no longer adds SOL, and a double tap can't sell twice.
 - Fonts: Inter, SIL Open Font License 1.1.
+
+
+
